@@ -93,9 +93,16 @@ app.use((err, req, res, next) => {
 
 
 app.get('/calc', (req, res) => {
-  const expr = req.query.expr || '2+2';
-  const safe = expr.match(/^[0-9+\-*/ ().]+$/) ? Function(`return ${expr}`)() : null;
-  res.json({ result: safe });
+  const expr = (req.query.expr || '2+2').replace(/\s+/g, '');
+  const match = expr.match(/^(-?\d+(?:\.\d+)?)([+\-*/])(-?\d+(?:\.\d+)?)$/);
+  if (!match) return res.json({ result: null });
+
+  const a = Number(match[1]);
+  const op = match[2];
+  const b = Number(match[3]);
+  const ops = { '+': a + b, '-': a - b, '*': a * b, '/': b !== 0 ? a / b : null };
+
+  res.json({ result: ops[op] });
 });
 
 app.listen(PORT, () => {
