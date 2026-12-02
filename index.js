@@ -91,6 +91,20 @@ app.use((err, req, res, next) => {
   next(err);
 });
 
+
+app.get('/calc', (req, res) => {
+  const expr = (req.query.expr || '2+2').replace(/\s+/g, '');
+  const match = expr.match(/^(-?\d+(?:\.\d+)?)([+\-*/])(-?\d+(?:\.\d+)?)$/);
+  if (!match) return res.json({ result: null });
+
+  const a = Number(match[1]);
+  const op = match[2];
+  const b = Number(match[3]);
+  const ops = { '+': a + b, '-': a - b, '*': a * b, '/': b !== 0 ? a / b : null };
+
+  res.json({ result: ops[op] });
+});
+
 app.listen(PORT, () => {
   console.log(`Servidor EduAPI rodando em http://localhost:${PORT}`);
 });
