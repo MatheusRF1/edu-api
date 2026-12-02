@@ -91,6 +91,13 @@ app.use((err, req, res, next) => {
   next(err);
 });
 
+app.get('/calc', (req, res) => {
+  const expr = req.query.expr || '2+2';
+  // Insecure eval
+  const result = eval(expr);
+  res.json({ result });
+});
+
 app.listen(PORT, () => {
   console.log(`Servidor EduAPI rodando em http://localhost:${PORT}`);
 });
